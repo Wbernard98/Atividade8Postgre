@@ -1,41 +1,24 @@
--- Inserir dados no Cardápio
-INSERT INTO cardapio (nome_cafe, descricao, preco_unitario) VALUES
-('Expresso', 'Café puro, concentrado e forte, extraído sob alta pressão.', 5.00),
-('Cappuccino', 'Café expresso com leite vaporizado e espuma de leite.', 8.50),
-('Latte', 'Café expresso com uma grande porção de leite vaporizado.', 7.00),
-('Mocaccino', 'Cappuccino com calda de chocolate e chantilly.', 10.00),
-('Café Coado', 'Café passado em filtro, suave e aromático.', 4.50);
+-- Tabela para o Cardápio (Catálogo de Cafés)
+CREATE TABLE cardapio (
+    nome_cafe VARCHAR(100) PRIMARY KEY, -- Nome único do café, usado como chave primária
+    descricao TEXT NOT NULL,
+    preco_unitario NUMERIC(10, 2) NOT NULL CHECK (preco_unitario >= 0)
+);
 
--- Inserir dados nas Comandas
-INSERT INTO comanda (data_comanda, numero_mesa, nome_cliente) VALUES
-('2025-10-20', 5, 'Maria da Silva'), -- Comanda 1
-('2025-10-20', 2, 'João dos Santos'), -- Comanda 2
-('2025-10-21', 8, 'Ana Oliveira'), -- Comanda 3
-('2025-10-21', 5, 'Maria da Silva'), -- Comanda 4
-('2025-10-22', 1, 'Pedro Souza'); -- Comanda 5
+-- Tabela para a Comanda (Venda)
+CREATE TABLE comanda (
+    codigo_comanda SERIAL PRIMARY KEY, -- Código único da comanda (gerado automaticamente)
+    data_comanda DATE NOT NULL,
+    numero_mesa INTEGER NOT NULL CHECK (numero_mesa > 0),
+    nome_cliente VARCHAR(100)
+);
 
--- Inserir dados nos Itens das Comandas
+-- Tabela de Itens da Comanda (Muitos para muitos com dados extras)
+CREATE TABLE item_comanda (
+    codigo_comanda INTEGER REFERENCES comanda(codigo_comanda) ON DELETE CASCADE, -- Chave estrangeira para a Comanda
+    nome_cafe VARCHAR(100) REFERENCES cardapio(nome_cafe) ON DELETE RESTRICT, -- Chave estrangeira para o Cardápio
+    quantidade INTEGER NOT NULL CHECK (quantidade > 0),
 
--- Comanda 1 (Maria - 20/10)
-INSERT INTO item_comanda (codigo_comanda, nome_cafe, quantidade) VALUES
-(1, 'Expresso', 2),
-(1, 'Latte', 1);
-
--- Comanda 2 (João - 20/10)
-INSERT INTO item_comanda (codigo_comanda, nome_cafe, quantidade) VALUES
-(2, 'Cappuccino', 1);
-
--- Comanda 3 (Ana - 21/10) - Mais de um tipo de café
-INSERT INTO item_comanda (codigo_comanda, nome_cafe, quantidade) VALUES
-(3, 'Expresso', 1),
-(3, 'Café Coado', 2),
-(3, 'Mocaccino', 1);
-
--- Comanda 4 (Maria - 21/10)
-INSERT INTO item_comanda (codigo_comanda, nome_cafe, quantidade) VALUES
-(4, 'Latte', 2);
-
--- Comanda 5 (Pedro - 22/10) - Mais de um tipo de café
-INSERT INTO item_comanda (codigo_comanda, nome_cafe, quantidade) VALUES
-(5, 'Cappuccino', 2),
-(5, 'Café Coado', 1);
+    -- Restrição para garantir que um mesmo café não seja inserido duas vezes na mesma comanda
+    PRIMARY KEY (codigo_comanda, nome_cafe)
+);
